@@ -1,0 +1,22 @@
+/* Global styles for Dota Roster Builder */
+:root {
+  --dota-bg: #0b0e14;
+  --dota-surface: #141a24;
+  --dota-border: #2a3442;
+  --dota-text: #e6edf3;
+  --dota-muted: #8b98a9;
+  --dota-gold: #d4af37;
+  --dota-green: #3fb950;
+  --dota-red: #f85149;
+}
+
+html,
+body {
+  background-color: var(--dota-bg);
+  color: var(--dota-text);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}

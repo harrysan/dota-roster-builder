@@ -1,0 +1,448 @@
+import type { ProPlayer } from "../types/domain";
+
+/**
+ * Player dummy data.
+ *
+ * At least 8 players per position, spread across 5 tiers:
+ *   Elite (90-97, 20-24 gold)  -> 1 per position
+ *   Top    (82-89, 17-20 gold) -> 1-2 per position
+ *   Strong (72-81, 13-17 gold) -> 2 per position
+ *   Value  (62-71, 9-13 gold)  -> 2 per position
+ *   Budget (50-61, 5-9 gold)   -> 1-2 per position
+ */
+
+/** Derive a gold price from a rating (0-100). */
+export function priceFromRating(rating: number): number {
+  // Linear mapping: rating 50 -> 5 gold, rating 97 -> 24 gold
+  const price = 5 + ((rating - 50) / (97 - 50)) * (24 - 5);
+  return Math.round(price * 10) / 10;
+}
+
+export const PLAYERS: ProPlayer[] = [
+  // ===== Position 1 (Carry) =====
+  {
+    id: "p1-elite",
+    nickname: "Yatoro",
+    team: "Team Spirit",
+    primaryPosition: 1,
+    rating: 96,
+    confidence: 95,
+    price: 23.5,
+  },
+  {
+    id: "p1-top-a",
+    nickname: "Ame",
+    team: "XG",
+    primaryPosition: 1,
+    rating: 88,
+    confidence: 92,
+    price: 19.5,
+  },
+  {
+    id: "p1-top-b",
+    nickname: "skiter",
+    team: "Tundra",
+    primaryPosition: 1,
+    rating: 84,
+    confidence: 88,
+    price: 18,
+  },
+  {
+    id: "p1-strong-a",
+    nickname: "Pakazs",
+    team: "bc",
+    primaryPosition: 1,
+    rating: 78,
+    confidence: 80,
+    price: 15.5,
+  },
+  {
+    id: "p1-strong-b",
+    nickname: "Monet",
+    team: "AR",
+    primaryPosition: 1,
+    rating: 75,
+    confidence: 82,
+    price: 14.5,
+  },
+  {
+    id: "p1-value-a",
+    nickname: "K1",
+    team: "Heroic",
+    primaryPosition: 1,
+    rating: 68,
+    confidence: 70,
+    price: 11.5,
+  },
+  {
+    id: "p1-value-b",
+    nickname: "Crystallis",
+    team: "Entity",
+    primaryPosition: 1,
+    rating: 65,
+    confidence: 72,
+    price: 10.5,
+  },
+  {
+    id: "p1-budget-a",
+    nickname: "Lumière",
+    team: "Aurora",
+    primaryPosition: 1,
+    rating: 58,
+    confidence: 60,
+    price: 8,
+  },
+  {
+    id: "p1-budget-b",
+    nickname: "JaCkky",
+    team: "BOOM",
+    primaryPosition: 1,
+    rating: 54,
+    confidence: 58,
+    price: 7,
+  },
+
+  // ===== Position 2 (Mid) =====
+  {
+    id: "p2-elite",
+    nickname: "bzm",
+    team: "OG",
+    primaryPosition: 2,
+    rating: 93,
+    confidence: 90,
+    price: 22,
+  },
+  {
+    id: "p2-top-a",
+    nickname: "Nisha",
+    team: "Liquid",
+    primaryPosition: 2,
+    rating: 90,
+    confidence: 93,
+    price: 20.5,
+  },
+  {
+    id: "p2-top-b",
+    nickname: "NothingToSay",
+    team: "XG",
+    primaryPosition: 2,
+    rating: 85,
+    confidence: 89,
+    price: 18.5,
+  },
+  {
+    id: "p2-strong-a",
+    nickname: "Abed",
+    team: "SR",
+    primaryPosition: 2,
+    rating: 79,
+    confidence: 83,
+    price: 16,
+  },
+  {
+    id: "p2-strong-b",
+    nickname: "Quinn",
+    team: "GG",
+    primaryPosition: 2,
+    rating: 76,
+    confidence: 81,
+    price: 15,
+  },
+  {
+    id: "p2-value-a",
+    nickname: "Larl",
+    team: "TS",
+    primaryPosition: 2,
+    rating: 69,
+    confidence: 74,
+    price: 12,
+  },
+  {
+    id: "p2-value-b",
+    nickname: "Armel",
+    team: "Talon",
+    primaryPosition: 2,
+    rating: 66,
+    confidence: 71,
+    price: 11,
+  },
+  {
+    id: "p2-budget-a",
+    nickname: "Gpk",
+    team: "BB",
+    primaryPosition: 2,
+    rating: 60,
+    confidence: 62,
+    price: 8.5,
+  },
+  {
+    id: "p2-budget-b",
+    nickname: "Xm",
+    team: "IG",
+    primaryPosition: 2,
+    rating: 55,
+    confidence: 59,
+    price: 7.5,
+  },
+
+  // ===== Position 3 (Offlane) =====
+  {
+    id: "p3-elite",
+    nickname: "Collapse",
+    team: "Team Spirit",
+    primaryPosition: 3,
+    rating: 94,
+    confidence: 93,
+    price: 22.5,
+  },
+  {
+    id: "p3-top-a",
+    nickname: "33",
+    team: "Tundra",
+    primaryPosition: 3,
+    rating: 89,
+    confidence: 91,
+    price: 20,
+  },
+  {
+    id: "p3-top-b",
+    nickname: "ATF",
+    team: "GG",
+    primaryPosition: 3,
+    rating: 86,
+    confidence: 87,
+    price: 19,
+  },
+  {
+    id: "p3-strong-a",
+    nickname: "SaberLight",
+    team: "Entity",
+    primaryPosition: 3,
+    rating: 80,
+    confidence: 82,
+    price: 16.5,
+  },
+  {
+    id: "p3-strong-b",
+    nickname: "Faith_bian",
+    team: "AR",
+    primaryPosition: 3,
+    rating: 77,
+    confidence: 84,
+    price: 15.5,
+  },
+  {
+    id: "p3-value-a",
+    nickname: "Ace",
+    team: "Heroic",
+    primaryPosition: 3,
+    rating: 70,
+    confidence: 73,
+    price: 12.5,
+  },
+  {
+    id: "p3-value-b",
+    nickname: "Zai",
+    team: "SR",
+    primaryPosition: 3,
+    rating: 67,
+    confidence: 75,
+    price: 11.5,
+  },
+  {
+    id: "p3-budget-a",
+    nickname: "Nightfall",
+    team: "BB",
+    primaryPosition: 3,
+    rating: 61,
+    confidence: 63,
+    price: 9,
+  },
+  {
+    id: "p3-budget-b",
+    nickname: "Wisper",
+    team: "bc",
+    primaryPosition: 3,
+    rating: 56,
+    confidence: 60,
+    price: 7.5,
+  },
+
+  // ===== Position 4 (Soft Support) =====
+  {
+    id: "p4-elite",
+    nickname: "Mira",
+    team: "Team Spirit",
+    primaryPosition: 4,
+    rating: 92,
+    confidence: 92,
+    price: 21.5,
+  },
+  {
+    id: "p4-top-a",
+    nickname: "Saksa",
+    team: "Tundra",
+    primaryPosition: 4,
+    rating: 87,
+    confidence: 89,
+    price: 19.5,
+  },
+  {
+    id: "p4-top-b",
+    nickname: "Tofu",
+    team: "GG",
+    primaryPosition: 4,
+    rating: 83,
+    confidence: 85,
+    price: 17.5,
+  },
+  {
+    id: "p4-strong-a",
+    nickname: "Cr1t-",
+    team: "SR",
+    primaryPosition: 4,
+    rating: 79,
+    confidence: 83,
+    price: 16,
+  },
+  {
+    id: "p4-strong-b",
+    nickname: "Fata",
+    team: "Entity",
+    primaryPosition: 4,
+    rating: 76,
+    confidence: 80,
+    price: 15,
+  },
+  {
+    id: "p4-value-a",
+    nickname: "Kataomi",
+    team: "Talon",
+    primaryPosition: 4,
+    rating: 69,
+    confidence: 72,
+    price: 12,
+  },
+  {
+    id: "p4-value-b",
+    nickname: "RodjER",
+    team: "BB",
+    primaryPosition: 4,
+    rating: 66,
+    confidence: 70,
+    price: 11,
+  },
+  {
+    id: "p4-budget-a",
+    nickname: "slayer",
+    team: "Aurora",
+    primaryPosition: 4,
+    rating: 59,
+    confidence: 61,
+    price: 8.5,
+  },
+  {
+    id: "p4-budget-b",
+    nickname: "Scofield",
+    team: "IG",
+    primaryPosition: 4,
+    rating: 53,
+    confidence: 57,
+    price: 6.5,
+  },
+
+  // ===== Position 5 (Hard Support) =====
+  {
+    id: "p5-elite",
+    nickname: "Miposhka",
+    team: "Team Spirit",
+    primaryPosition: 5,
+    rating: 91,
+    confidence: 94,
+    price: 21,
+  },
+  {
+    id: "p5-top-a",
+    nickname: "Sneyking",
+    team: "Tundra",
+    primaryPosition: 5,
+    rating: 86,
+    confidence: 90,
+    price: 19,
+  },
+  {
+    id: "p5-top-b",
+    nickname: "tOfu",
+    team: "GG",
+    primaryPosition: 5,
+    rating: 82,
+    confidence: 86,
+    price: 17,
+  },
+  {
+    id: "p5-strong-a",
+    nickname: "Puppey",
+    team: "Secret",
+    primaryPosition: 5,
+    rating: 78,
+    confidence: 85,
+    price: 15.5,
+  },
+  {
+    id: "p5-strong-b",
+    nickname: "XinQ",
+    team: "XG",
+    primaryPosition: 5,
+    rating: 74,
+    confidence: 79,
+    price: 14,
+  },
+  {
+    id: "p5-value-a",
+    nickname: "DJ",
+    team: "BOOM",
+    primaryPosition: 5,
+    rating: 68,
+    confidence: 71,
+    price: 11.5,
+  },
+  {
+    id: "p5-value-b",
+    nickname: "Oli",
+    team: "AR",
+    primaryPosition: 5,
+    rating: 64,
+    confidence: 69,
+    price: 10,
+  },
+  {
+    id: "p5-budget-a",
+    nickname: "xNova",
+    team: "IG",
+    primaryPosition: 5,
+    rating: 57,
+    confidence: 62,
+    price: 8,
+  },
+  {
+    id: "p5-budget-b",
+    nickname: "Kittie",
+    team: "Aurora",
+    primaryPosition: 5,
+    rating: 52,
+    confidence: 55,
+    price: 6,
+  },
+];
+
+/** Look up a player by id. */
+export function getPlayer(id: string): ProPlayer | undefined {
+  return PLAYERS.find((p) => p.id === id);
+}
+
+/** Group players by position (primary + secondary). */
+export function playersByPosition(position: number): ProPlayer[] {
+  return PLAYERS.filter(
+    (p) => p.primaryPosition === position || p.secondaryPosition === position
+  );
+}
