@@ -8,8 +8,14 @@
 /** Core positions 1-5 in Dota. */
 export type Position = 1 | 2 | 3 | 4 | 5;
 
-/** The five game phases of a single match. */
-export type GamePhase = "setup" | "roster" | "hero" | "simulation" | "result";
+/** The phases of a single match. */
+export type GamePhase =
+  | "setup"
+  | "roster"
+  | "confirm"
+  | "hero"
+  | "simulation"
+  | "result";
 
 /** Difficulty levels that influence the generated opponent. */
 export type Difficulty = "easy" | "normal" | "hard";
