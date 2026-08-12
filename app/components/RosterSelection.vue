@@ -13,7 +13,7 @@ import type { Position, ProPlayer } from "~/../game/types/domain";
 
 const store = useMatchStore();
 
-/** The currently expanded position for the picker panel. */
+/** The position whose picker modal is currently open. */
 const activePosition = ref<Position | null>(null);
 
 /** Total gold spent on the current roster. */
@@ -56,22 +56,26 @@ function pickReason(position: Position, player: ProPlayer): string | null {
     return canSelectPlayer(store.userRoster, position, player.id, store.budget);
 }
 
-/** Select a player for a position and close the picker. */
+/** Select a player for a position and close the modal. */
 function onPick(position: Position, player: ProPlayer) {
     store.selectPlayer(position, player.id);
     activePosition.value = null;
 }
 
-/** Clear a position and close the picker. */
+/** Clear a position and close the modal. */
 function onClear(position: Position) {
     store.clearPosition(position);
     activePosition.value = null;
 }
 
-/** Toggle the picker panel for a position. */
-function togglePicker(position: Position) {
-    activePosition.value =
-        activePosition.value === position ? null : position;
+/** Open the picker modal for a position. */
+function openPicker(position: Position) {
+    activePosition.value = position;
+}
+
+/** Close the picker modal. */
+function closePicker() {
+    activePosition.value = null;
 }
 
 /** Confirm the roster and move to the confirmation phase. */
@@ -103,7 +107,6 @@ function onConfirm() {
         <div class="slots">
             <div v-for="position in POSITIONS" :key="position" class="slot" :class="{
                 filled: playerForPosition(position),
-                open: activePosition === position,
             }">
                 <div class="slot-header">
                     <div class="slot-pos">
@@ -113,8 +116,8 @@ function onConfirm() {
                             <div class="pos-short">{{ POSITION_SHORT[position] }}</div>
                         </div>
                     </div>
-                    <button type="button" class="slot-toggle" @click="togglePicker(position)">
-                        {{ activePosition === position ? "Close" : "Pick" }}
+                    <button type="button" class="slot-toggle" @click="openPicker(position)">
+                        Pick
                     </button>
                 </div>
 
@@ -135,27 +138,6 @@ function onConfirm() {
                 <div v-else class="slot-empty">
                     No player selected
                 </div>
-
-                <!-- Picker panel -->
-                <div v-if="activePosition === position" class="picker">
-                    <div class="picker-list">
-                        <button v-for="player in candidatesForPosition(position)" :key="player.id" type="button"
-                            class="picker-item" :class="{
-                                selected: playerForPosition(position)?.id === player.id,
-                                disabled: !canPick(position, player),
-                            }" :disabled="!canPick(position, player)" :title="pickReason(position, player) || ''"
-                            @click="onPick(position, player)">
-                            <div class="picker-main">
-                                <span class="picker-nick">{{ player.nickname }}</span>
-                                <span class="picker-team">{{ player.team }}</span>
-                            </div>
-                            <div class="picker-meta">
-                                <span class="rating">{{ player.rating }}</span>
-                                <span class="price">{{ formatGold(player.price) }}g</span>
-                            </div>
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -170,6 +152,58 @@ function onConfirm() {
                 Over budget by {{ formatGold(-goldRemaining) }} gold.
             </p>
         </div>
+
+        <!-- Card-style picker modal -->
+        <Teleport to="body">
+            <div v-if="activePosition" class="modal-overlay" @click.self="closePicker">
+                <div class="modal" role="dialog" aria-modal="true"
+                    :aria-label="`Pick player for position ${activePosition}`">
+                    <div class="modal-head">
+                        <div>
+                            <h3 class="modal-title">
+                                Pick {{ POSITION_LABELS[activePosition] }}
+                            </h3>
+                            <p class="modal-sub">
+                                Position {{ activePosition }} · {{ POSITION_SHORT[activePosition] }}
+                            </p>
+                        </div>
+                        <button type="button" class="modal-close" aria-label="Close" @click="closePicker">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="card-grid">
+                        <button v-for="player in candidatesForPosition(activePosition)" :key="player.id" type="button"
+                            class="player-card" :class="{
+                                selected: playerForPosition(activePosition)?.id === player.id,
+                                disabled: !canPick(activePosition, player),
+                            }" :disabled="!canPick(activePosition, player)"
+                            :title="pickReason(activePosition, player) || ''" @click="onPick(activePosition, player)">
+                            <div class="card-top">
+                                <span class="card-rating">{{ player.rating }}</span>
+                                <span class="card-price">{{ formatGold(player.price) }}g</span>
+                            </div>
+                            <div class="card-body">
+                                <span class="card-nick">{{ player.nickname }}</span>
+                                <span class="card-team">{{ player.team }}</span>
+                            </div>
+                            <div class="card-foot">
+                                <span class="card-pos">{{ player.primaryPosition }}</span>
+                                <span v-if="player.secondaryPosition" class="card-pos secondary">
+                                    {{ player.secondaryPosition }}
+                                </span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="modal-foot">
+                        <button type="button" class="btn btn-ghost" @click="closePicker">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </Teleport>
     </section>
 </template>
 
@@ -251,10 +285,6 @@ function onConfirm() {
 
 .slot.filled {
     border-color: rgba(63, 185, 80, 0.4);
-}
-
-.slot.open {
-    border-color: var(--dota-gold);
 }
 
 .slot-header {
@@ -375,70 +405,6 @@ function onConfirm() {
     text-align: center;
 }
 
-.picker {
-    border-top: 1px solid var(--dota-border);
-    padding-top: 0.75rem;
-}
-
-.picker-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    max-height: 260px;
-    overflow-y: auto;
-}
-
-.picker-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    background: var(--dota-bg);
-    border: 1px solid var(--dota-border);
-    border-radius: 8px;
-    padding: 0.5rem 0.7rem;
-    color: var(--dota-text);
-    cursor: pointer;
-    text-align: left;
-    transition: border-color 0.15s, background 0.15s;
-}
-
-.picker-item:hover:not(.disabled) {
-    border-color: var(--dota-gold);
-    background: rgba(212, 175, 55, 0.06);
-}
-
-.picker-item.selected {
-    border-color: var(--dota-green);
-    background: rgba(63, 185, 80, 0.08);
-}
-
-.picker-item.disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.picker-main {
-    display: flex;
-    flex-direction: column;
-}
-
-.picker-nick {
-    font-weight: 600;
-    font-size: 0.85rem;
-}
-
-.picker-team {
-    font-size: 0.7rem;
-    color: var(--dota-muted);
-}
-
-.picker-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
 .actions {
     display: flex;
     flex-direction: column;
@@ -471,6 +437,16 @@ function onConfirm() {
     cursor: not-allowed;
 }
 
+.btn-ghost {
+    background: transparent;
+    color: var(--dota-muted);
+}
+
+.btn-ghost:hover {
+    color: var(--dota-text);
+    border-color: var(--dota-gold);
+}
+
 .hint {
     margin: 0;
     font-size: 0.8rem;
@@ -479,5 +455,162 @@ function onConfirm() {
 
 .hint.error {
     color: var(--dota-red);
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.modal {
+    background: var(--dota-surface);
+    border: 1px solid var(--dota-border);
+    border-radius: 16px;
+    width: min(760px, 100%);
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.3rem;
+    border-bottom: 1px solid var(--dota-border);
+}
+
+.modal-title {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--dota-text);
+}
+
+.modal-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: var(--dota-muted);
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    color: var(--dota-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0.2rem;
+}
+
+.modal-close:hover {
+    color: var(--dota-red);
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.75rem;
+    padding: 1.3rem;
+    overflow-y: auto;
+}
+
+.player-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: var(--dota-bg);
+    border: 1px solid var(--dota-border);
+    border-radius: 12px;
+    padding: 0.8rem;
+    color: var(--dota-text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+
+.player-card:hover:not(.disabled) {
+    border-color: var(--dota-gold);
+    background: rgba(212, 175, 55, 0.06);
+    transform: translateY(-2px);
+}
+
+.player-card.selected {
+    border-color: var(--dota-green);
+    background: rgba(63, 185, 80, 0.08);
+}
+
+.player-card.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-rating {
+    background: var(--dota-surface);
+    border: 1px solid var(--dota-border);
+    border-radius: 6px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.card-price {
+    color: var(--dota-gold);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.card-nick {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.card-team {
+    font-size: 0.72rem;
+    color: var(--dota-muted);
+}
+
+.card-foot {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: auto;
+}
+
+.card-pos {
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: var(--dota-surface);
+    border: 1px solid var(--dota-border);
+    border-radius: 5px;
+    padding: 0.1rem 0.4rem;
+}
+
+.card-pos.secondary {
+    color: var(--dota-muted);
+}
+
+.modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.9rem 1.3rem;
+    border-top: 1px solid var(--dota-border);
 }
 </style>

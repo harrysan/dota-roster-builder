@@ -32,9 +32,9 @@ describe("opponent generator", () => {
 
   it("keeps opponent budget within the target range", () => {
     const opponent = generateOpponent("seed-1", USER_PLAYERS, "normal");
-    // Normal target is 97-100% of budget.
-    expect(opponent.totalPrice).toBeLessThanOrEqual(DEFAULT_BUDGET);
-    expect(opponent.totalPrice).toBeGreaterThanOrEqual(DEFAULT_BUDGET * 0.97);
+    // Normal target is 85-92% of budget (tuned for balance).
+    expect(opponent.totalPrice).toBeLessThanOrEqual(DEFAULT_BUDGET * 0.92);
+    expect(opponent.totalPrice).toBeGreaterThanOrEqual(DEFAULT_BUDGET * 0.85);
   });
 
   it("produces the same opponent for the same seed", () => {

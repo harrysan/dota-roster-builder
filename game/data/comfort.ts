@@ -118,8 +118,12 @@ export const COMFORT: ComfortEntry[] = [
  * Get the comfort score for a player-hero pair.
  *
  * Uses explicit data if available, otherwise applies the fallback:
- *   - Hero compatible with the player's position -> 45
- *   - Hero not compatible -> 25
+ *   - Hero compatible with the player's position -> 55
+ *   - Hero not compatible -> 30
+ *
+ * The fallback values are deliberately moderate (not too punishing) so that
+ * picking a hero without explicit comfort data is still viable, while
+ * explicit comfort data remains a meaningful advantage.
  */
 export function getComfort(playerId: string, heroId: string): number {
   const entry = COMFORT.find(
@@ -141,7 +145,7 @@ export function getComfort(playerId: string, heroId: string): number {
     (player.secondaryPosition !== undefined &&
       hero.positions.includes(player.secondaryPosition));
 
-  return compatible ? 45 : 25;
+  return compatible ? 55 : 30;
 }
 
 /** Get the top comfort heroes for a player, sorted descending. */

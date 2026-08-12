@@ -52,12 +52,12 @@ describe("comfort", () => {
   });
 
   it("missing comfort uses the fallback", () => {
-    // p1-elite has no explicit data for h-juggernaut, but it's compatible -> 45.
+    // p1-elite has no explicit data for h-juggernaut, but it's compatible -> 55.
     const fallback = getComfort("p1-elite", "h-juggernaut");
-    expect(fallback).toBe(45);
-    // p1-elite (carry) with a support hero h-crystal is incompatible -> 25.
+    expect(fallback).toBe(55);
+    // p1-elite (carry) with a support hero h-crystal is incompatible -> 30.
     const incompatible = getComfort("p1-elite", "h-crystal");
-    expect(incompatible).toBe(25);
+    expect(incompatible).toBe(30);
   });
 });
 

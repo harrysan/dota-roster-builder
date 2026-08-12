@@ -11,14 +11,14 @@ import type { Position, ProPlayer, Hero } from "~/../game/types/domain";
 
 const store = useMatchStore();
 
-/** The currently expanded player for hero picking. */
+/** The player whose hero picker modal is currently open. */
 const activePlayerId = ref<string | null>(null);
 
 /** The user's roster players (filled slots only). */
 const userSlots = computed(() =>
-  store.userRoster
-    .filter((slot) => slot.playerId !== null)
-    .map((slot) => ({ ...slot, playerId: slot.playerId as string }))
+    store.userRoster
+        .filter((slot) => slot.playerId !== null)
+        .map((slot) => ({ ...slot, playerId: slot.playerId as string }))
 );
 
 /** Whether all players have a hero assigned. */
@@ -73,7 +73,7 @@ function matchupAdvantage(heroId: string): number {
     return Math.round(total / oppHeroes.length);
 }
 
-/** Assign a hero to a player and close the picker. */
+/** Assign a hero to a player and close the modal. */
 function onPickHero(playerId: string, heroId: string) {
     store.assignHero(playerId, heroId);
     activePlayerId.value = null;
@@ -85,10 +85,14 @@ function onClearHero(playerId: string) {
     activePlayerId.value = null;
 }
 
-/** Toggle the hero picker for a player. */
-function togglePicker(playerId: string) {
-    activePlayerId.value =
-        activePlayerId.value === playerId ? null : playerId;
+/** Open the hero picker modal for a player. */
+function openPicker(playerId: string) {
+    activePlayerId.value = playerId;
+}
+
+/** Close the hero picker modal. */
+function closePicker() {
+    activePlayerId.value = null;
 }
 
 /** Go back to regenerate the opponent. */
@@ -141,7 +145,6 @@ function onSimulate() {
         <div class="hero-slots">
             <div v-for="slot in userSlots" :key="slot.playerId" class="hero-slot" :class="{
                 assigned: heroForPlayer(slot.playerId!),
-                open: activePlayerId === slot.playerId,
             }">
                 <div class="hero-slot-header">
                     <div class="hero-player">
@@ -155,8 +158,8 @@ function onSimulate() {
                             </div>
                         </div>
                     </div>
-                    <button type="button" class="slot-toggle" @click="togglePicker(slot.playerId!)">
-                        {{ activePlayerId === slot.playerId ? "Close" : "Pick Hero" }}
+                    <button type="button" class="slot-toggle" @click="openPicker(slot.playerId!)">
+                        Pick Hero
                     </button>
                 </div>
 
@@ -187,31 +190,6 @@ function onSimulate() {
                 <div v-else class="hero-empty">
                     No hero assigned
                 </div>
-
-                <!-- Hero picker -->
-                <div v-if="activePlayerId === slot.playerId" class="hero-picker">
-                    <div class="hero-picker-list">
-                        <button v-for="hero in heroCandidates(slot.playerId!)" :key="hero.id" type="button"
-                            class="hero-picker-item" :class="{
-                                selected: heroForPlayer(slot.playerId!)?.id === hero.id,
-                            }" @click="onPickHero(slot.playerId!, hero.id)">
-                            <div class="hero-picker-main">
-                                <span class="hero-picker-name">{{ hero.name }}</span>
-                                <span class="hero-picker-meta">Meta {{ hero.meta }}</span>
-                            </div>
-                            <div class="hero-picker-stats">
-                                <span class="stat">
-                                    Comfort
-                                    <strong>{{ comfort(slot.playerId!, hero.id) }}</strong>
-                                </span>
-                                <span class="stat">
-                                    Matchup
-                                    <strong>{{ matchupAdvantage(hero.id) }}</strong>
-                                </span>
-                            </div>
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -226,6 +204,59 @@ function onSimulate() {
         <p v-if="!isComplete" class="hint">
             Assign a hero to every player to continue.
         </p>
+
+        <!-- Card-style hero picker modal -->
+        <Teleport to="body">
+            <div v-if="activePlayerId" class="modal-overlay" @click.self="closePicker">
+                <div class="modal" role="dialog" aria-modal="true"
+                    :aria-label="`Pick hero for ${playerForSlot(activePlayerId)?.nickname ?? 'player'}`">
+                    <div class="modal-head">
+                        <div>
+                            <h3 class="modal-title">
+                                Pick Hero for {{ playerForSlot(activePlayerId)?.nickname }}
+                            </h3>
+                            <p class="modal-sub">
+                                {{ playerForSlot(activePlayerId)?.team }} · Position
+                                {{ positionForPlayer(activePlayerId) }}
+                            </p>
+                        </div>
+                        <button type="button" class="modal-close" aria-label="Close" @click="closePicker">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="card-grid">
+                        <button v-for="hero in heroCandidates(activePlayerId)" :key="hero.id" type="button"
+                            class="hero-card" :class="{
+                                selected: heroForPlayer(activePlayerId)?.id === hero.id,
+                            }" @click="onPickHero(activePlayerId, hero.id)">
+                            <div class="card-top">
+                                <span class="card-meta">Meta {{ hero.meta }}</span>
+                            </div>
+                            <div class="card-body">
+                                <span class="card-name">{{ hero.name }}</span>
+                            </div>
+                            <div class="card-stats">
+                                <span class="stat">
+                                    Comfort
+                                    <strong>{{ comfort(activePlayerId, hero.id) }}</strong>
+                                </span>
+                                <span class="stat">
+                                    Matchup
+                                    <strong>{{ matchupAdvantage(hero.id) }}</strong>
+                                </span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="modal-foot">
+                        <button type="button" class="btn btn-ghost" @click="closePicker">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </Teleport>
     </section>
 </template>
 
@@ -359,10 +390,6 @@ function onSimulate() {
     border-color: rgba(63, 185, 80, 0.4);
 }
 
-.hero-slot.open {
-    border-color: var(--dota-gold);
-}
-
 .hero-slot-header {
     display: flex;
     align-items: center;
@@ -438,8 +465,7 @@ function onSimulate() {
     color: var(--dota-muted);
 }
 
-.hero-stats,
-.hero-picker-stats {
+.hero-stats {
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -477,59 +503,6 @@ function onSimulate() {
     border: 1px dashed var(--dota-border);
     border-radius: 8px;
     text-align: center;
-}
-
-.hero-picker {
-    border-top: 1px solid var(--dota-border);
-    padding-top: 0.75rem;
-}
-
-.hero-picker-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    max-height: 300px;
-    overflow-y: auto;
-}
-
-.hero-picker-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    background: var(--dota-bg);
-    border: 1px solid var(--dota-border);
-    border-radius: 8px;
-    padding: 0.5rem 0.7rem;
-    color: var(--dota-text);
-    cursor: pointer;
-    text-align: left;
-    transition: border-color 0.15s, background 0.15s;
-}
-
-.hero-picker-item:hover {
-    border-color: var(--dota-gold);
-    background: rgba(212, 175, 55, 0.06);
-}
-
-.hero-picker-item.selected {
-    border-color: var(--dota-green);
-    background: rgba(63, 185, 80, 0.08);
-}
-
-.hero-picker-main {
-    display: flex;
-    flex-direction: column;
-}
-
-.hero-picker-name {
-    font-weight: 600;
-    font-size: 0.85rem;
-}
-
-.hero-picker-meta {
-    font-size: 0.7rem;
-    color: var(--dota-muted);
 }
 
 .actions {
@@ -578,5 +551,133 @@ function onSimulate() {
     margin: 0;
     font-size: 0.8rem;
     color: var(--dota-muted);
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.modal {
+    background: var(--dota-surface);
+    border: 1px solid var(--dota-border);
+    border-radius: 16px;
+    width: min(760px, 100%);
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.3rem;
+    border-bottom: 1px solid var(--dota-border);
+}
+
+.modal-title {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--dota-text);
+}
+
+.modal-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: var(--dota-muted);
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    color: var(--dota-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0.2rem;
+}
+
+.modal-close:hover {
+    color: var(--dota-red);
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.75rem;
+    padding: 1.3rem;
+    overflow-y: auto;
+}
+
+.hero-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: var(--dota-bg);
+    border: 1px solid var(--dota-border);
+    border-radius: 12px;
+    padding: 0.8rem;
+    color: var(--dota-text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+
+.hero-card:hover {
+    border-color: var(--dota-gold);
+    background: rgba(212, 175, 55, 0.06);
+    transform: translateY(-2px);
+}
+
+.hero-card.selected {
+    border-color: var(--dota-green);
+    background: rgba(63, 185, 80, 0.08);
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-meta {
+    font-size: 0.72rem;
+    color: var(--dota-muted);
+    background: var(--dota-surface);
+    border: 1px solid var(--dota-border);
+    border-radius: 6px;
+    padding: 0.15rem 0.45rem;
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.card-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.card-stats {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: auto;
+}
+
+.modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.9rem 1.3rem;
+    border-top: 1px solid var(--dota-border);
 }
 </style>

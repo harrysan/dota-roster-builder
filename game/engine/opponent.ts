@@ -20,8 +20,8 @@ import { DEFAULT_BUDGET, POSITIONS } from "./roster";
 
 /** Target budget ranges per difficulty (as a fraction of the base budget). */
 const DIFFICULTY_BUDGET: Record<Difficulty, { min: number; max: number }> = {
-  easy: { min: 0.9, max: 0.95 },
-  normal: { min: 0.97, max: 1.0 },
+  easy: { min: 0.68, max: 0.76 },
+  normal: { min: 0.85, max: 0.92 },
   hard: { min: 1.0, max: 1.0 },
 };
 
@@ -42,9 +42,11 @@ function scoreCombination(
 ): number {
   const avgRating =
     players.reduce((sum, p) => sum + p.rating, 0) / players.length;
-  // Jitter in the range [-1, 1) is small relative to rating differences
-  // between tiers, so it only breaks ties / nudges near-equal combinations.
-  const jitter = random() * 2 - 1;
+  // Jitter in the range [-3, 3) is large enough to let the opponent pick
+  // slightly weaker (but still budget-valid) combinations sometimes, so the
+  // AI is not always the absolute strongest lineup. This keeps matches
+  // winnable and makes each generated opponent feel different.
+  const jitter = random() * 6 - 3;
   return avgRating + jitter;
 }
 
@@ -199,7 +201,11 @@ function assignOpponentHeroes(
         roleFit * 0.2 +
         meta * 0.15 +
         composition * 0.15 +
-        counter * 0.1;
+        counter * 0.1 +
+        // Seed-derived jitter so the opponent does not always pick the single
+        // best hero. This mirrors the user's imperfect hero choices and keeps
+        // matches from being unfairly one-sided.
+        (random() * 8 - 4);
 
       if (score > bestScore) {
         bestScore = score;

@@ -302,6 +302,12 @@ function generateAnalysis(breakdown: ScoreBreakdown): {
     weaknesses.push("Low player-hero comfort hurts consistency.");
   }
 
+  if (breakdown.roleFit >= 90) {
+    strengths.push("Every player is in their ideal role.");
+  } else if (breakdown.roleFit < 70) {
+    weaknesses.push("Some players are off-role, reducing their impact.");
+  }
+
   if (breakdown.composition >= 75) {
     strengths.push("Well-balanced hero composition.");
   } else if (breakdown.composition < 55) {
