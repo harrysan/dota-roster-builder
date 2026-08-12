@@ -138,6 +138,10 @@ export interface MatchState {
   opponentRoster: OpponentRoster | null;
   heroAssignments: HeroAssignment[];
   result: MatchResult | null;
+  /** Whether the battle simulation is currently animating. */
+  simulating: boolean;
+  /** The current minute revealed during the animated simulation. */
+  simulationMinute: number;
   createdAt: number;
   updatedAt: number;
 }

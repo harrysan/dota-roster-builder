@@ -30,6 +30,22 @@ const isComplete = computed(() => store.isRosterComplete);
 /** Whether the roster is valid (all positions filled, within budget). */
 const canConfirm = computed(() => isComplete.value && goldRemaining.value >= 0);
 
+/** Icon for a Dota position (role). */
+function positionIcon(position: Position): string {
+    switch (position) {
+        case 1:
+            return "⚔️"; // Carry
+        case 2:
+            return "🔮"; // Mid
+        case 3:
+            return "🛡️"; // Offlane
+        case 4:
+            return "🪄"; // Support
+        case 5:
+            return "🛟"; // Hard support
+    }
+}
+
 /** Get the player for a given position slot. */
 function playerForPosition(position: Position): ProPlayer | undefined {
     const slot = store.userRoster.find((s) => s.position === position);
@@ -124,7 +140,10 @@ function onConfirm() {
                 <!-- Selected player summary -->
                 <div v-if="playerForPosition(position)" class="slot-player">
                     <div class="player-main">
-                        <span class="player-nick">{{ playerForPosition(position)!.nickname }}</span>
+                        <span class="player-nick">
+                            <span class="player-icon">{{ positionIcon(position) }}</span>
+                            {{ playerForPosition(position)!.nickname }}
+                        </span>
                         <span class="player-team">{{ playerForPosition(position)!.team }}</span>
                     </div>
                     <div class="player-meta">
@@ -184,7 +203,10 @@ function onConfirm() {
                                 <span class="card-price">{{ formatGold(player.price) }}g</span>
                             </div>
                             <div class="card-body">
-                                <span class="card-nick">{{ player.nickname }}</span>
+                                <span class="card-nick">
+                                    <span class="card-icon">{{ positionIcon(player.primaryPosition) }}</span>
+                                    {{ player.nickname }}
+                                </span>
                                 <span class="card-team">{{ player.team }}</span>
                             </div>
                             <div class="card-foot">
@@ -355,6 +377,14 @@ function onConfirm() {
 
 .player-nick {
     font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.player-icon {
+    font-size: 1rem;
+    line-height: 1;
 }
 
 .player-team {
@@ -581,6 +611,14 @@ function onConfirm() {
 .card-nick {
     font-weight: 700;
     font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.card-icon {
+    font-size: 1.1rem;
+    line-height: 1;
 }
 
 .card-team {

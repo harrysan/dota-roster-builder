@@ -39,13 +39,21 @@ function createInitialState(): MatchState {
     opponentRoster: null,
     heroAssignments: [],
     result: null,
+    simulating: false,
+    simulationMinute: 0,
     createdAt: now,
     updatedAt: now,
   };
 }
 
 /** Phases that the UI can render. Anything else is normalized to "roster". */
-const PLAYABLE_PHASES: GamePhase[] = ["roster", "confirm", "hero", "result"];
+const PLAYABLE_PHASES: GamePhase[] = [
+  "roster",
+  "confirm",
+  "hero",
+  "simulation",
+  "result",
+];
 
 /** Load a persisted state, falling back to a fresh state. */
 function loadState(): MatchState {
@@ -195,7 +203,7 @@ export const useMatchStore = defineStore("match", {
       this.persist();
     },
 
-    /** Run the match simulation and move to the result phase. */
+    /** Run the match simulation and start the animated battle phase. */
     runSimulation() {
       if (!this.opponentRoster) {
         return;
@@ -207,6 +215,20 @@ export const useMatchStore = defineStore("match", {
         this.opponentRoster
       );
       this.result = result;
+      this.simulating = true;
+      this.simulationMinute = 0;
+      this.phase = "simulation";
+      this.persist();
+    },
+
+    /** Advance the animated simulation to a given minute. */
+    setSimulationMinute(minute: number) {
+      this.simulationMinute = minute;
+    },
+
+    /** Finish the animated simulation and move to the result phase. */
+    finishSimulation() {
+      this.simulating = false;
       this.phase = "result";
       this.persist();
     },

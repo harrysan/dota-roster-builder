@@ -73,6 +73,30 @@ function matchupAdvantage(heroId: string): number {
     return Math.round(total / oppHeroes.length);
 }
 
+/** Icon for a hero based on its strongest composition attribute. */
+function heroIcon(hero: Hero): string {
+    const c = hero.composition;
+    const strongest = Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0];
+    switch (strongest) {
+        case "teamfight":
+            return "⚔️";
+        case "initiation":
+            return "🚀";
+        case "disable":
+            return "⛓️";
+        case "scaling":
+            return "📈";
+        case "objective":
+            return "🏰";
+        case "waveClear":
+            return "🌊";
+        case "save":
+            return "🛡️";
+        default:
+            return "🦸";
+    }
+}
+
 /** Assign a hero to a player and close the modal. */
 function onPickHero(playerId: string, heroId: string) {
     store.assignHero(playerId, heroId);
@@ -167,6 +191,7 @@ function onSimulate() {
                 <div v-if="heroForPlayer(slot.playerId!)" class="hero-assigned">
                     <div class="hero-main">
                         <span class="hero-name">
+                            <span class="hero-icon">{{ heroIcon(heroForPlayer(slot.playerId!)!) }}</span>
                             {{ heroForPlayer(slot.playerId!)!.name }}
                         </span>
                         <span class="hero-meta">
@@ -234,7 +259,10 @@ function onSimulate() {
                                 <span class="card-meta">Meta {{ hero.meta }}</span>
                             </div>
                             <div class="card-body">
-                                <span class="card-name">{{ hero.name }}</span>
+                                <span class="card-name">
+                                    <span class="card-icon">{{ heroIcon(hero) }}</span>
+                                    {{ hero.name }}
+                                </span>
                             </div>
                             <div class="card-stats">
                                 <span class="stat">
@@ -457,7 +485,15 @@ function onSimulate() {
 }
 
 .hero-name {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     font-weight: 600;
+}
+
+.hero-icon {
+    font-size: 1rem;
+    line-height: 1;
 }
 
 .hero-meta {
@@ -666,6 +702,14 @@ function onSimulate() {
 .card-name {
     font-weight: 700;
     font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.card-icon {
+    font-size: 1.1rem;
+    line-height: 1;
 }
 
 .card-stats {

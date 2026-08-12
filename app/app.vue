@@ -9,9 +9,10 @@ const store = useMatchStore();
     <AppHeader />
 
     <main class="app-main">
-      <RosterSelection v-if="store.phase === 'roster' || store.phase === 'setup' || store.phase === 'simulation'" />
+      <RosterSelection v-if="store.phase === 'roster' || store.phase === 'setup'" />
       <RosterConfirm v-else-if="store.phase === 'confirm'" />
       <HeroSelection v-else-if="store.phase === 'hero'" />
+      <SimulationBattle v-else-if="store.phase === 'simulation'" />
       <SimulationResult v-else-if="store.phase === 'result'" />
     </main>
   </div>
