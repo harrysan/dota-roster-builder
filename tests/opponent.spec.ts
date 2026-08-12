@@ -1,8 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import { generateOpponent } from "../game/engine/opponent";
 import { DEFAULT_BUDGET, POSITIONS } from "../game/engine/roster";
 import { getPlayer } from "../game/data/players";
 import { buildRoster } from "./helpers";
+import { loadTestDataset } from "./fixtures";
+
+beforeAll(() => {
+  loadTestDataset();
+});
 
 const USER_PLAYERS = [
   "p1-budget-a",

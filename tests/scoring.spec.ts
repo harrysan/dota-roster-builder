@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import {
   computeCompositionScore,
   computeCounterScore,
@@ -12,6 +12,11 @@ import { generateOpponent } from "../game/engine/opponent";
 import { getHero } from "../game/data/heroes";
 import { getComfort } from "../game/data/comfort";
 import { buildHeroAssignments, buildRoster } from "./helpers";
+import { loadTestDataset } from "./fixtures";
+
+beforeAll(() => {
+  loadTestDataset();
+});
 
 const USER_PLAYERS = [
   "p1-budget-a",

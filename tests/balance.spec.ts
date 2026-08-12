@@ -1,7 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { PLAYERS, getPlayer } from "../game/data/players";
+import { describe, it, expect, beforeAll } from "vitest";
+import { getPlayer } from "../game/data/players";
 import { heroesByPosition } from "../game/data/heroes";
 import { getComfort } from "../game/data/comfort";
+import { getDataset } from "../game/data/registry";
 import { generateOpponent } from "../game/engine/opponent";
 import { simulateMatch } from "../game/engine/scoring";
 import { createEmptyRoster, POSITIONS } from "../game/engine/roster";
@@ -11,6 +12,11 @@ import type {
   RosterSlot,
   HeroAssignment,
 } from "../game/types/domain";
+import { loadTestDataset } from "./fixtures";
+
+beforeAll(() => {
+  loadTestDataset();
+});
 
 const BUDGET = 70;
 const ITERATIONS = 150;
@@ -24,7 +30,7 @@ function randomRoster(random: () => number): RosterSlot[] {
       (sum, s) => sum + (s.playerId ? getPlayer(s.playerId)?.price ?? 0 : 0),
       0
     );
-    const candidates = PLAYERS.filter(
+    const candidates = getDataset().players.filter(
       (p) =>
         !used.has(p.id) &&
         (p.primaryPosition === position || p.secondaryPosition === position) &&

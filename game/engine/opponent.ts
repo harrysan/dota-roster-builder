@@ -6,10 +6,10 @@ import type {
   ProPlayer,
   RosterSlot,
 } from "../types/domain";
-import { PLAYERS, getPlayer } from "../data/players";
-import { HEROES } from "../data/heroes";
+import { getPlayer } from "../data/players";
 import { getComfort } from "../data/comfort";
 import { getMatchupAdvantage } from "../data/matchups";
+import { getDataset } from "../data/registry";
 import {
   createSeededRandom,
   deriveSubSeed,
@@ -70,8 +70,10 @@ export function generateOpponent(
 
   // Group available players by position (primary + secondary).
   const candidatesByPosition = new Map<Position, ProPlayer[]>();
+  const { players, heroes } = getDataset();
+
   for (const position of POSITIONS) {
-    const candidates = PLAYERS.filter(
+    const candidates = players.filter(
       (p) =>
         !excluded.has(p.id) &&
         (p.primaryPosition === position || p.secondaryPosition === position)
@@ -179,12 +181,14 @@ function assignOpponentHeroes(
       continue;
     }
 
-    const candidates = HEROES.filter(
-      (h) =>
-        h.positions.includes(player.primaryPosition) ||
-        (player.secondaryPosition !== undefined &&
-          h.positions.includes(player.secondaryPosition))
-    ).filter((h) => !usedHeroes.has(h.id));
+    const candidates = getDataset()
+      .heroes.filter(
+        (h) =>
+          h.positions.includes(player.primaryPosition) ||
+          (player.secondaryPosition !== undefined &&
+            h.positions.includes(player.secondaryPosition))
+      )
+      .filter((h) => !usedHeroes.has(h.id));
 
     let bestHero: string | null = null;
     let bestScore = -Infinity;

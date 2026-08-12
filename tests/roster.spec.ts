@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import {
   DEFAULT_BUDGET,
   createEmptyRoster,
@@ -11,6 +11,11 @@ import {
 } from "../game/engine/roster";
 import { getPlayer } from "../game/data/players";
 import { buildRoster } from "./helpers";
+import { loadTestDataset } from "./fixtures";
+
+beforeAll(() => {
+  loadTestDataset();
+});
 
 // A valid roster under budget using budget-tier players.
 const VALID_PLAYERS = [
